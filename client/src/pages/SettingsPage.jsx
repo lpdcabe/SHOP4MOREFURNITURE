@@ -88,7 +88,7 @@ export default function SettingsPage() {
         </div>
 
         <div className="col-lg-6">
-          <div className="card p-4">
+          <div className="card p-4 h-100">
             <h4>
               <i className="fas fa-user-shield me-2" />
               Administrator Account
@@ -119,16 +119,14 @@ export default function SettingsPage() {
                 onChange={(e) => setSettings({ ...settings, admin_password: e.target.value })}
               />
             </div>
-            <button className="btn btn-maroon" onClick={handleSave}>
+            <button className="btn btn-maroon mt-auto" onClick={handleSave}>
               Update Account
             </button>
           </div>
         </div>
-      </div>
 
-      <div className="row mt-4 g-4">
-        <div className="col-12">
-          <div className="card p-4">
+        <div className="col-lg-6">
+          <div className="card p-4 h-100">
             <h4>
               <i className="fas fa-boxes me-2" />
               Inventory Settings
@@ -167,7 +165,7 @@ export default function SettingsPage() {
               />
               <label className="form-check-label">Allow Negative Inventory</label>
             </div>
-            <button className="btn btn-maroon" onClick={handleSave}>
+            <button className="btn btn-maroon mt-auto" onClick={handleSave}>
               Save Inventory Settings
             </button>
           </div>
