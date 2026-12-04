@@ -374,20 +374,32 @@ export function AppShell() {
   );
 }
 
+const EMPTY_FILTERS = [];
+
 export default function Layout({
   title,
   searchValue = '',
   onSearchChange = null,
   searchPlaceholder = 'Search...',
-  filters = [],
+  filters = EMPTY_FILTERS,
   children
 }) {
   const setHeader = useContext(HeaderContext);
 
   useEffect(() => {
-    if (setHeader) {
-      setHeader({ title, searchValue, onSearchChange, searchPlaceholder, filters });
-    }
+    if (!setHeader) return;
+    setHeader((prev) => {
+      if (
+        prev.title === title &&
+        prev.searchValue === searchValue &&
+        prev.onSearchChange === onSearchChange &&
+        prev.searchPlaceholder === searchPlaceholder &&
+        prev.filters === filters
+      ) {
+        return prev;
+      }
+      return { title, searchValue, onSearchChange, searchPlaceholder, filters };
+    });
   }, [setHeader, title, searchValue, onSearchChange, searchPlaceholder, filters]);
 
   return <>{children}</>;
