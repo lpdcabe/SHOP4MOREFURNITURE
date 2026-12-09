@@ -1540,3 +1540,136 @@ body {
     text-align: center;
   }
 }
+
+/* Settings Bento Grid */
+.settings-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+  margin-top: 16px;
+}
+
+.settings-bento-full {
+  grid-column: span 12;
+}
+
+.settings-bento-half {
+  grid-column: span 6;
+}
+
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px;
+  background: #ffffff;
+}
+
+.settings-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.settings-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(111, 16, 36, 0.1);
+  color: #6f1024;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.settings-card-header h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.settings-card-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.settings-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+  border: 1px solid #eef0f3;
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.settings-toggle-title {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.settings-toggle-desc {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.settings-toggle-row .form-switch {
+  padding-left: 0;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.settings-toggle-row .form-check-input {
+  margin-left: 0;
+  width: 2.6em;
+  height: 1.35em;
+  cursor: pointer;
+}
+
+.settings-toggle-row .form-check-input:checked {
+  background-color: #6f1024;
+  border-color: #6f1024;
+}
+
+.settings-card-footer {
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 991.98px) {
+  .settings-bento-half {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .settings-card {
+    padding: 18px;
+  }
+
+  .settings-card-footer .btn-maroon {
+    width: 100%;
+  }
+}

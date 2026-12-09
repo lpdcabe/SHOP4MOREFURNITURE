@@ -197,7 +197,7 @@ export default function AbcAnalysisPage() {
           >
             <h3>Class A</h3>
             <h2>{counts.A} Items</h2>
-            <p>High Value Products (≤ 70%)</p>
+            <p>High Value Products (&le; 80%)</p>
           </div>
         </div>
         <div className="col-md-4">
@@ -209,7 +209,7 @@ export default function AbcAnalysisPage() {
           >
             <h3>Class B</h3>
             <h2>{counts.B} Items</h2>
-            <p>Medium Value Products (71% – 90%)</p>
+            <p>Medium Value Products (81% &ndash; 95%)</p>
           </div>
         </div>
         <div className="col-md-4">
@@ -221,7 +221,7 @@ export default function AbcAnalysisPage() {
           >
             <h3>Class C</h3>
             <h2>{counts.C} Items</h2>
-            <p>Low Value Products (&gt; 90%)</p>
+            <p>Low Value Products (&gt; 95%)</p>
           </div>
         </div>
       </div>

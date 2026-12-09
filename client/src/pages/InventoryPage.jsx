@@ -103,10 +103,12 @@ export default function InventoryPage() {
         'Category',
         'Item Name',
         'Size / Spec',
-        'Maximum Daily Demand',
-        'Maximum Lead Time',
+        'ABC Class',
+        'Z-Score',
         'Average Daily Demand',
+        'Std Dev Daily Demand (σd)',
         'Average Lead Time',
+        'Std Dev Lead Time (σL)',
         'Safety Stock'
       ];
       rows = filteredItems.map((i) => [
@@ -114,10 +116,12 @@ export default function InventoryPage() {
         `"${i.category}"`,
         `"${i.name}"`,
         `"${i.size_spec || ''}"`,
-        i.max_daily_demand || 0,
-        i.max_lead_time || 0,
+        i.classification || 'C',
+        i.z_score || 1.04,
         i.avg_daily_demand || 0,
+        i.std_daily_demand || 0,
         i.avg_lead_time || 0,
+        i.std_lead_time || 0,
         i.safety_stock || 0
       ]);
       filename = 'safety-stock.csv';
@@ -192,10 +196,10 @@ export default function InventoryPage() {
         const name = cols[2];
         if (!name) continue;
         const size_spec = cols[3] || '';
-        const max_daily_demand = Number(cols[4]) || 0;
-        const max_lead_time = Number(cols[5]) || 0;
-        const avg_daily_demand = Number(cols[6]) || 0;
-        const avg_lead_time = Number(cols[7]) || 0;
+        const avg_daily_demand = Number(cols[4]) || 0;
+        const std_daily_demand = Number(cols[5]) || 0;
+        const avg_lead_time = Number(cols[6]) || 0;
+        const std_lead_time = Number(cols[7]) || 0;
 
         const existing = abcItems.find(
           (p) => p.name.toLowerCase() === name.toLowerCase()
@@ -203,10 +207,10 @@ export default function InventoryPage() {
         if (existing) {
           await api.updateProduct(existing.id, {
             size_spec: size_spec || existing.size_spec,
-            max_daily_demand,
-            max_lead_time,
             avg_daily_demand,
-            avg_lead_time
+            std_daily_demand,
+            avg_lead_time,
+            std_lead_time
           });
         } else {
           await api.createProduct({
@@ -219,10 +223,10 @@ export default function InventoryPage() {
             stock: 10,
             reorder_level: 5,
             annual_sales: 0,
-            max_daily_demand,
-            max_lead_time,
             avg_daily_demand,
-            avg_lead_time
+            std_daily_demand,
+            avg_lead_time,
+            std_lead_time
           });
         }
         imported++;
@@ -452,7 +456,7 @@ export default function InventoryPage() {
             <div>
               <h4 className="mb-0">Safety Stock Calculation</h4>
               <small className="text-muted">
-                Safety Stock = (Max Daily Demand × Max Lead Time) − (Avg Daily Demand × Avg Lead Time)
+                Safety Stock = Z × √(Lavg × σd² + davg² × σL²) &nbsp;|&nbsp; Class A: 95% (Z=1.645), B: 90% (1.28), C: 85% (1.04)
               </small>
             </div>
             <div className="d-flex flex-wrap align-items-center gap-2">
@@ -487,10 +491,11 @@ export default function InventoryPage() {
                   <th>Category</th>
                   <th>Item Name</th>
                   <th>Size / Spec</th>
-                  <th>Maximum Daily Demand</th>
-                  <th>Maximum Lead Time</th>
-                  <th>Average Daily Demand</th>
-                  <th>Average Lead Time</th>
+                  <th>Class (Z)</th>
+                  <th>Avg Daily Demand (davg)</th>
+                  <th>Std Dev Demand (σd)</th>
+                  <th>Avg Lead Time (Lavg)</th>
+                  <th>Std Dev Lead Time (σL)</th>
                   <th>Safety Stock</th>
                 </tr>
               </thead>
@@ -501,31 +506,12 @@ export default function InventoryPage() {
                     <td>{item.category}</td>
                     <td className="fw-semibold">{item.name}</td>
                     <td>{item.size_spec || '—'}</td>
-                    <td style={{ width: '130px' }}>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        className="form-control form-control-sm"
-                        defaultValue={item.max_daily_demand || 0}
-                        onBlur={(e) =>
-                          handleFieldUpdate(item, 'max_daily_demand', e.target.value)
-                        }
-                      />
+                    <td>
+                      <span className="badge bg-secondary">
+                        {item.classification || 'C'} ({item.z_score || 1.04})
+                      </span>
                     </td>
-                    <td style={{ width: '130px' }}>
-                      <input
-                        type="number"
-                        min="0"
-                        step="0.1"
-                        className="form-control form-control-sm"
-                        defaultValue={item.max_lead_time || 0}
-                        onBlur={(e) =>
-                          handleFieldUpdate(item, 'max_lead_time', e.target.value)
-                        }
-                      />
-                    </td>
-                    <td style={{ width: '130px' }}>
+                    <td style={{ width: '120px' }}>
                       <input
                         type="number"
                         min="0"
@@ -537,7 +523,19 @@ export default function InventoryPage() {
                         }
                       />
                     </td>
-                    <td style={{ width: '130px' }}>
+                    <td style={{ width: '120px' }}>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        className="form-control form-control-sm"
+                        defaultValue={item.std_daily_demand || 0}
+                        onBlur={(e) =>
+                          handleFieldUpdate(item, 'std_daily_demand', e.target.value)
+                        }
+                      />
+                    </td>
+                    <td style={{ width: '120px' }}>
                       <input
                         type="number"
                         min="0"
@@ -546,6 +544,18 @@ export default function InventoryPage() {
                         defaultValue={item.avg_lead_time || 0}
                         onBlur={(e) =>
                           handleFieldUpdate(item, 'avg_lead_time', e.target.value)
+                        }
+                      />
+                    </td>
+                    <td style={{ width: '120px' }}>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        className="form-control form-control-sm"
+                        defaultValue={item.std_lead_time || 0}
+                        onBlur={(e) =>
+                          handleFieldUpdate(item, 'std_lead_time', e.target.value)
                         }
                       />
                     </td>

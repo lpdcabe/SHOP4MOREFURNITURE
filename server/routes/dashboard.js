@@ -43,18 +43,32 @@ router.get('/dashboard', async (_req, res) => {
   const sorted = [...valued].sort((a, b) => b.annual_value - a.annual_value);
 
   let cumulative = 0;
+  const SERVICE_LEVELS = {
+    A: { pct: 95, z: 1.645 },
+    B: { pct: 90, z: 1.28 },
+    C: { pct: 85, z: 1.04 }
+  };
+
   const abcItems = sorted.map((p, idx) => {
     const pct = (p.annual_value / grandTotalValue) * 100;
     cumulative += pct;
     let classification = 'C';
-    if (cumulative <= 70) classification = 'A';
-    else if (cumulative <= 90) classification = 'B';
+    if (cumulative <= 80) classification = 'A';
+    else if (cumulative <= 95) classification = 'B';
 
+    const { pct: service_level, z: z_score } = SERVICE_LEVELS[classification];
     const maxDaily = Number(p.max_daily_demand || 0);
     const maxLead = Number(p.max_lead_time || 0);
     const avgDaily = Number(p.avg_daily_demand || 0);
     const avgLead = Number(p.avg_lead_time || 0);
-    const safety_stock = Math.max(0, Math.round(maxDaily * maxLead - avgDaily * avgLead));
+    const stdDaily = Number(p.std_daily_demand || 0);
+    const stdLead = Number(p.std_lead_time || 0);
+
+    // V-8: SS = Z * sqrt(Lavg * sigma_d^2 + davg^2 * sigma_L^2); fall back to min-max if std devs are unset
+    const hasStdInputs = stdDaily > 0 || stdLead > 0;
+    const safety_stock = hasStdInputs
+      ? Math.max(0, Math.round(z_score * Math.sqrt(avgLead * stdDaily * stdDaily + avgDaily * avgDaily * stdLead * stdLead)))
+      : Math.max(0, Math.round(maxDaily * maxLead - avgDaily * avgLead));
     const computed_reorder_point = Math.round(avgDaily * avgLead + safety_stock);
 
     return {
@@ -63,6 +77,8 @@ router.get('/dashboard', async (_req, res) => {
       contribution_pct: Number(pct.toFixed(1)),
       cumulative_pct: Number(cumulative.toFixed(1)),
       classification,
+      service_level,
+      z_score,
       safety_stock,
       computed_reorder_point
     };

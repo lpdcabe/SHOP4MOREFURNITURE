@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS products (
     max_lead_time NUMERIC(10, 2) NOT NULL DEFAULT 0,
     avg_daily_demand NUMERIC(10, 2) NOT NULL DEFAULT 0,
     avg_lead_time NUMERIC(10, 2) NOT NULL DEFAULT 0,
+    std_daily_demand NUMERIC(10, 2) NOT NULL DEFAULT 0,
+    std_lead_time NUMERIC(10, 2) NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
